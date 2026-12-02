@@ -11,7 +11,22 @@
                 <box size="0.6 0.6 0.2"/>
             </geometry>
         </visual>
+
+        <collision>
+            <origin xyz="-0.15 0 0.1"/>
+            <geometry>
+                <box size="0.6 0.6 0.2"/>
+            </geometry>
+        </collision>
+        
+        <inertial>
+            <origin xyz="-0.15 0 0" rpy="0 0 0"/>
+            <mass value="10"/>
+            <inertia ixx="0.3" ixy="0" ixz="0" iyy="0.3" iyz="0" izz="0.6"/>
+        </inertial>
     </link>
+
+    
 
     <link name="left_wheel_link">
         <visual>
@@ -21,7 +36,22 @@
             </geometry>
             <material name="gray"/>
         </visual>
+
+        <collision>
+            <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+            <geometry>
+                <cylinder radius="0.15" length="0.05"/>
+            </geometry>
+        </collision>
+
+        <inertial>
+            <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+            <mass value="1"/>
+            <inertia ixx="0.005833" ixy="0" ixz="0" iyy="0.005833" iyz="0" izz="0.01125"/>
+        </inertial>
     </link>
+
+
 
     <joint name="left_wheel_joint" type="continuous">
         <parent link="base_link"/>
@@ -38,6 +68,19 @@
             </geometry>
             <material name="gray"/>
         </visual>
+
+        <collision>
+            <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+            <geometry>
+                <cylinder radius="0.15" length="0.05"/>
+            </geometry>
+        </collision>
+
+        <inertial>
+            <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+            <mass value="1"/>
+            <inertia ixx="0.005833" ixy="0" ixz="0" iyy="0.005833" iyz="0" izz="0.01125"/>
+        </inertial>
     </link>
 
     <joint name="right_wheel_joint" type="continuous">
@@ -54,6 +97,19 @@
                 <sphere radius="0.1"/>
             </geometry>
         </visual>
+
+        <collision>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <sphere radius="0.1"/>
+                </geometry>
+        </collision>
+
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="0.5"/>
+            <inertia ixx="0.002" ixy="0" ixz="0" iyy="0.002" iyz="0" izz="0.002"/>
+        </inertial>
     </link>
 
     <joint name="caster_wheel_joint" type="fixed">
