@@ -41,6 +41,6 @@ jobs:
       - name: Build roboprimp
         uses: ros-tooling/action-ros-ci@v0.4
         with:
-          package-name: roboprimp
+          package-name: roboprimp roboprimp_description
           target-ros2-distro: lyrical
           skip-tests: true
