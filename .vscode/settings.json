@@ -3,5 +3,26 @@
     "clangd.arguments": [
       "--compile-commands-dir=${workspaceFolder}/build/roboprimp"
     ],
-    "C_Cpp.errorSquiggles": "disabled"
+    "C_Cpp.errorSquiggles": "disabled",
+    "ROS2.distro": "lyrical",
+    "python.autoComplete.extraPaths": [
+      "/home/roboprimp/delivery_primp/install/roboprimp/lib/python3.14/site-packages",
+      "/home/roboprimp/ros2_ws/install/primp/lib/python3.14/site-packages",
+      "/opt/ros/lyrical/opt/gz_sim_vendor/lib/python",
+      "/opt/ros/lyrical/opt/gz_transport_vendor/lib/python",
+      "/opt/ros/lyrical/opt/sdformat_vendor/lib/python",
+      "/opt/ros/lyrical/opt/gz_msgs_vendor/lib/python",
+      "/opt/ros/lyrical/opt/gz_math_vendor/lib/python",
+      "/opt/ros/lyrical/lib/python3.14/site-packages"
+    ],
+    "python.analysis.extraPaths": [
+      "/home/roboprimp/delivery_primp/install/roboprimp/lib/python3.14/site-packages",
+      "/home/roboprimp/ros2_ws/install/primp/lib/python3.14/site-packages",
+      "/opt/ros/lyrical/opt/gz_sim_vendor/lib/python",
+      "/opt/ros/lyrical/opt/gz_transport_vendor/lib/python",
+      "/opt/ros/lyrical/opt/sdformat_vendor/lib/python",
+      "/opt/ros/lyrical/opt/gz_msgs_vendor/lib/python",
+      "/opt/ros/lyrical/opt/gz_math_vendor/lib/python",
+      "/opt/ros/lyrical/lib/python3.14/site-packages"
+    ]
 }
