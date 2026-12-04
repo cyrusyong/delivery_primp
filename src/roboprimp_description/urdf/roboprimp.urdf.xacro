@@ -1,0 +1,161 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="roboprimp">
+    <xacro:property name="chasis_length" value="0.6"/>
+    <xacro:property name="chasis_width" value="0.6" />
+    <xacro:property name="chasis_height" value="0.2" />
+    <xacro:property name="chasis_mass" value="10" />
+    <xacro:property name="wheel_radius" value="0.15"/>
+    <xacro:property name="wheel_length" value="0.05" />
+    <xacro:property name="wheel_rotation" value="${pi / 2}"/>
+    <xacro:property name="wheel_mass" value="1" />
+    <xacro:property name="caster_radius" value="0.1" />
+    <xacro:property name="caster_mass" value="0.5" />
+    <xacro:property name="lidar_radius" value="0.1" />
+    <xacro:property name="lidar_length" value="0.1" />
+    <xacro:property name="lidar_mass" value="2" />
+
+    <xacro:macro name="box_inertia" params="m x y z">
+        <inertia ixx="${m * (y*y + z*z) / 12}" ixy="0" ixz="0"
+                 iyy="${m * (x*x + z*z) / 12}" iyz="0"
+                 izz="${m * (x*x + y*y) / 12}"/>
+    </xacro:macro>
+
+    <xacro:macro name="cylinder_inertia" params="m r h">
+        <inertia ixx="${m * (3*r*r + h*h) / 12}" ixy="0" ixz="0"
+                 iyy="${m * (3*r*r + h*h) / 12}" iyz="0"
+                 izz="${m * r * r / 2}"/>
+    </xacro:macro>
+
+    <xacro:macro name="sphere_inertia" params="m r">
+        <inertia ixx="${2 * m * r * r / 5}" ixy="0" ixz="0"
+                 iyy="${2 * m * r * r / 5}" iyz="0"
+                 izz="${2 * m * r * r / 5}"/>
+    </xacro:macro>
+
+    <material name="gray">
+        <color rgba="0.5 0.5 0.5 1"/>
+    </material>
+
+    <link name="base_footprint"/>
+
+    <joint name="base_footprint_joint" type="fixed">
+        <parent link="base_footprint"/>
+        <child link="base_link"/>
+        <origin xyz="0 0 ${wheel_radius - 0.05}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="base_link">
+        <visual>
+            <origin xyz="-0.15 0 0.1"/>
+            <geometry>
+                <box size="${chasis_length} ${chasis_width} ${chasis_height}"/>
+            </geometry>
+        </visual>
+
+        <collision>
+            <origin xyz="-0.15 0 0.1"/>
+            <geometry>
+                <box size="${chasis_length} ${chasis_width} ${chasis_height}"/>
+            </geometry>
+        </collision>
+
+        <inertial>
+            <origin xyz="-0.15 0 0.1" rpy="0 0 0"/>
+            <mass value="${chasis_mass}"/>
+            <xacro:box_inertia m="${chasis_mass}" x="${chasis_length}" y="${chasis_width}" z="${chasis_height}"/>
+        </inertial>
+    </link>
+
+
+
+    <xacro:macro name="wheel" params="side y_offset">
+        <link name="${side}_wheel_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="${wheel_rotation} 0 0"/>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
+                </geometry>
+                <material name="gray"/>
+            </visual>
+
+            <collision>
+                <origin xyz="0 0 0" rpy="${wheel_rotation} 0 0"/>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
+                </geometry>
+            </collision>
+
+            <inertial>
+                <origin xyz="0 0 0" rpy="${wheel_rotation} 0 0"/>
+                <mass value="${wheel_mass}"/>
+                <xacro:cylinder_inertia m="${wheel_mass}" r="${wheel_radius}" h="${wheel_length}"/>
+            </inertial>
+        </link>
+
+        <joint name="${side}_wheel_joint" type="continuous">
+            <parent link="base_link"/>
+            <child link="${side}_wheel_link"/>
+            <origin xyz="0 ${y_offset} 0.05" rpy="0 0 0"/>
+            <axis xyz="0 1 0"/>
+        </joint>
+    </xacro:macro>
+
+    <xacro:wheel side="left" y_offset="0.325"/>
+    <xacro:wheel side="right" y_offset="-0.325"/>
+
+    <link name="caster_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <sphere radius="${caster_radius}"/>
+            </geometry>
+        </visual>
+
+        <collision>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <sphere radius="${caster_radius}"/>
+                </geometry>
+        </collision>
+
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="${caster_mass}"/>
+            <xacro:sphere_inertia m="${caster_mass}" r="${caster_radius}"/>
+        </inertial>
+    </link>
+
+    <joint name="caster_wheel_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="caster_link"/>
+        <origin xyz="-0.30 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="lidar_sensor_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="${lidar_radius}" length="${lidar_length}"/>
+            </geometry>
+        </visual>
+
+        <collision>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="${lidar_radius}" length="${lidar_length}"/>
+            </geometry>
+        </collision>
+
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="${lidar_mass}"/>
+            <xacro:cylinder_inertia m="${lidar_mass}" r="${lidar_radius}" h="${lidar_length}"/>
+        </inertial>
+    </link>
+
+    <joint name="lidar_sensor_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="lidar_sensor_link"/>
+        <origin xyz="0 0 0.25" rpy="0 0 0"/>
+    </joint>
+</robot>
