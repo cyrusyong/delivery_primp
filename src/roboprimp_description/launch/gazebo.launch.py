@@ -9,6 +9,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 def generate_launch_description():
     package = get_package_share_directory('roboprimp_description')
     urdf_path = os.path.join(package, 'urdf', 'roboprimp.urdf.xacro')
+    world_path = os.path.join(package, 'worlds', 'primp_world.sdf')
     robot_description = xacro.process_file(urdf_path).toxml()
 
     robot_state_publisher = Node(
@@ -20,7 +21,7 @@ def generate_launch_description():
     gz_sim = IncludeLaunchDescription(PythonLaunchDescriptionSource(
         os.path.join(get_package_share_directory('ros_gz_sim'),
                      'launch', 'gz_sim.launch.py')
-    ), launch_arguments={'gz_args': 'empty.sdf', 'on_exit_shutdown': 'true'}.items())
+    ), launch_arguments={'gz_args': world_path, 'on_exit_shutdown': 'true'}.items())
 
     spawn_robot = Node(
         package='ros_gz_sim',
@@ -39,6 +40,7 @@ def generate_launch_description():
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
             '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
             '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU',
         ]
     )
 
