@@ -10,6 +10,7 @@ def generate_launch_description():
     package = get_package_share_directory('roboprimp_description')
     urdf_path = os.path.join(package, 'urdf', 'roboprimp.urdf.xacro')
     world_path = os.path.join(package, 'worlds', 'primp_world.sdf')
+    rviz_config = os.path.join(package, 'rviz', 'display.rviz')
     robot_description = xacro.process_file(urdf_path).toxml()
 
     robot_state_publisher = Node(
@@ -21,7 +22,7 @@ def generate_launch_description():
     gz_sim = IncludeLaunchDescription(PythonLaunchDescriptionSource(
         os.path.join(get_package_share_directory('ros_gz_sim'),
                      'launch', 'gz_sim.launch.py')
-    ), launch_arguments={'gz_args': world_path, 'on_exit_shutdown': 'true'}.items())
+    ), launch_arguments={'gz_args': f'-r {world_path}', 'on_exit_shutdown': 'true'}.items())
 
     spawn_robot = Node(
         package='ros_gz_sim',
@@ -30,6 +31,14 @@ def generate_launch_description():
         arguments=['-topic', 'robot_description',
                    '-name', 'roboprimp',
                    '-z', '0.2']
+    )
+
+    rviz2 = Node(
+        package='rviz2',
+        executable='rviz2',
+        output='screen',
+        arguments=['-d', rviz_config],
+        parameters=[{'use_sim_time': True}]
     )
 
     bridge = Node(
@@ -47,4 +56,4 @@ def generate_launch_description():
         ]
     )
 
-    return LaunchDescription([robot_state_publisher, gz_sim, spawn_robot, bridge])
+    return LaunchDescription([robot_state_publisher, gz_sim, spawn_robot, bridge, rviz2])
