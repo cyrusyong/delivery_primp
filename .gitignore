@@ -3,3 +3,4 @@ install/
 log/
 .vscode/
 .vscode/settings.json
+src/roboprimp_description/launch/__pycache__
