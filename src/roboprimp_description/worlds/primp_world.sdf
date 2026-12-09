@@ -58,5 +58,26 @@
         </visual>
       </link>
     </model>
+
+    <model name='wall'>
+        <static>true</static>
+        <pose>5 0 0 0 0 0</pose>
+        <link name='box'>
+            <visual name='visual'>
+                <geometry>
+                    <box>
+                        <size>0.5 10.0 2.0</size>
+                    </box>
+                </geometry>
+            </visual>
+            <collision name='collision'>
+                <geometry>
+                    <box>
+                        <size>0.5 10.0 2.0</size>
+                    </box>
+                </geometry>
+            </collision>
+        </link>
+    </model>
   </world>
 </sdf>
