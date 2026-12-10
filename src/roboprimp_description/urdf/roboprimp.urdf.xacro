@@ -187,7 +187,7 @@
             <right_joint>right_wheel_joint</right_joint>
             <wheel_separation>0.65</wheel_separation>
             <wheel_radius>0.15</wheel_radius>
-            <odom_publish_frequency>10</odom_publish_frequency>
+            <odom_publish_frequency>30</odom_publish_frequency>
             <topic>cmd_vel</topic>
             <tf_topic>tf</tf_topic>
             <frame_id>odom</frame_id>
@@ -247,7 +247,7 @@
     <gazebo reference="imu_sensor_link">
         <sensor name="imu_sensor" type="imu">
             <always_on>1</always_on>
-            <update_rate>1</update_rate>
+            <update_rate>10</update_rate>
             <visualize>true</visualize>
             <topic>imu</topic>
             <gz_frame_id>imu_sensor_link</gz_frame_id>
@@ -256,8 +256,8 @@
 
     <gazebo reference="lidar_sensor_link">
         <sensor name="lidar" type="gpu_lidar">
-            <topic>lidar</topic>
-            <frame_id>lidar_sensor_link</frame_id>
+            <topic>scan</topic>
+            <gz_frame_id>lidar_sensor_link</gz_frame_id>
             <update_rate>10</update_rate>
             <always_on>1</always_on>
             <visualize>true</visualize>
