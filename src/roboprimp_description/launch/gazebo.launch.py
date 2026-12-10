@@ -1,39 +1,59 @@
+import os
+import xacro
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch_ros.actions import Node
-from launch.actions import SetEnvironmentVariable, IncludeLaunchDescription
+from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import PathJoinSubstitution
-from launch_ros.substitutions import FindPackageShare
-
 
 def generate_launch_description():
-    ros_gz_sim_pkg_path = get_package_share_directory('ros_gz_sim')
-    example_pkg_path = FindPackageShare('roboprimp_description')  # Replace with your own package name
-    gz_launch_path = PathJoinSubstitution([ros_gz_sim_pkg_path, 'launch', 'gz_sim.launch.py'])
+    package = get_package_share_directory('roboprimp_description')
+    urdf_path = os.path.join(package, 'urdf', 'roboprimp.urdf.xacro')
+    world_path = os.path.join(package, 'worlds', 'primp_world.sdf')
+    rviz_config = os.path.join(package, 'rviz', 'display.rviz')
+    robot_description = xacro.process_file(urdf_path).toxml()
 
-    return LaunchDescription([
-        SetEnvironmentVariable(
-            'GZ_SIM_RESOURCE_PATH',
-            PathJoinSubstitution([example_pkg_path, 'models'])
-        ),
-        SetEnvironmentVariable(
-            'GZ_SIM_PLUGIN_PATH',
-            PathJoinSubstitution([example_pkg_path, 'plugins'])
-        ),
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(gz_launch_path),
-            launch_arguments={
-                'gz_args': PathJoinSubstitution([example_pkg_path, 'worlds/example_world.sdf']),  # Replace with your own world file
-                'on_exit_shutdown': 'True'
-            }.items(),
-        ),
+    robot_state_publisher = Node(
+        package='robot_state_publisher', 
+        executable='robot_state_publisher', 
+        output='screen', 
+        parameters=[{'robot_description': robot_description, 'use_sim_time': True}])
 
-        # Bridging and remapping Gazebo topics to ROS 2 (replace with your own topics)
-        Node(
-            package='ros_gz_bridge',
-            executable='parameter_bridge',
-            arguments=['-name', 'roboprimp', '-topic', 'roboprimp_description', '-x', '1.0', '-y', '1.0', '-z', '0.5'],
-            output='screen'
-        ),
-    ])
+    gz_sim = IncludeLaunchDescription(PythonLaunchDescriptionSource(
+        os.path.join(get_package_share_directory('ros_gz_sim'),
+                     'launch', 'gz_sim.launch.py')
+    ), launch_arguments={'gz_args': f'-r {world_path}', 'on_exit_shutdown': 'true'}.items())
+
+    spawn_robot = Node(
+        package='ros_gz_sim',
+        executable='create',
+        output='screen',
+        arguments=['-topic', 'robot_description',
+                   '-name', 'roboprimp',
+                   '-z', '0.2']
+    )
+
+    rviz2 = Node(
+        package='rviz2',
+        executable='rviz2',
+        output='screen',
+        arguments=['-d', rviz_config],
+        parameters=[{'use_sim_time': True}]
+    )
+
+    bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        output='screen',
+        arguments=[
+            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+            '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+            '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU',
+            '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+            '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
+            '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model'
+        ]
+    )
+
+    return LaunchDescription([robot_state_publisher, gz_sim, spawn_robot, bridge, rviz2])
