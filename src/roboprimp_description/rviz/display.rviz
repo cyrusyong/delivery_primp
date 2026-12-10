@@ -115,7 +115,7 @@ Visualization Manager:
       Position Transformer: XYZ
       Size (Pixels): 3
       Size (m): 0.05
-      Style: Flat Squares
+      Style: Points
       Topic:
         Depth: 5
         Durability Policy: Volatile
