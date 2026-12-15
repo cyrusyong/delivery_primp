@@ -2,7 +2,7 @@
 
 An autonomous indoor delivery robot built on **ROS 2 Lyrical**. The simulated robot drives in Gazebo, builds maps with `slam_toolbox`, and navigates autonomously with Nav2. A physical build is in progress.
 
-![Nav2 autonomous drive in simulation](docs/nav2_autonomous_drive.gif)
+[![Nav2 autonomous drive in simulation](docs/nav2_autonomous_drive.gif)](docs/nav2_autonomous_drive.mp4)
 
 [Full-quality video (MP4)](docs/nav2_autonomous_drive.mp4)
 
@@ -47,7 +47,7 @@ source install/setup.bash
 
 ## Run
 
-Start the simulation first (Gazebo, RViz and the bridge), then in a second terminal launch one of the modes below.
+Start the simulation first (Gazebo, RViz and the bridge). Then open a second terminal, run `source <your_workspace>/install/setup.bash`, and launch one of the modes below. Run the same `source` command in every new terminal before you run `ros2` commands.
 
 ```bash
 # 1. Simulation: Gazebo world, robot, bridge, RViz
@@ -62,10 +62,13 @@ ros2 launch roboprimp_description navigation.launch.py
 
 In the Nav2 RViz window, set the initial pose with **2D Pose Estimate**, then pick a destination with **Nav2 Goal**.
 
-Status demo nodes:
+Status demo nodes (run each in its own sourced terminal):
 
 ```bash
+# terminal A
 ros2 run roboprimp status_hub
+
+# terminal B
 ros2 run roboprimp status_monitor
 ```
 
