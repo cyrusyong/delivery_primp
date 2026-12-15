@@ -97,7 +97,14 @@ class Status : public rclcpp::Node {
     _set_status = this->create_service<roboprimp::srv::SetStatus>("set_status", set_status);
     _set_position = this->create_service<roboprimp::srv::SetPosition>("set_position", set_position);
     _set_battery = this->create_service<roboprimp::srv::SetBattery>("set_battery", set_battery);
-    _status_pub = this->create_publisher<roboprimp::msg::RobotStatus>("status", 5);
+
+    options.event_callbacks.matched_callback = [this](rclcpp::MatchedInfo& info) {
+      if (info.current_count_change) {
+        _status_pub->publish(_status);
+      }
+    };
+
+    _status_pub = this->create_publisher<roboprimp::msg::RobotStatus>("status", 5, options);
   }
 
  private:
@@ -109,6 +116,7 @@ class Status : public rclcpp::Node {
   enum class status_codes : uint8_t { IDLE, STOPPING, RUNNING, BLOCKED, ERROR };
 
   roboprimp::msg::RobotStatus _status;
+  rclcpp::PublisherOptions options;
 };
 
 int main(int argc, char* argv[]) {
